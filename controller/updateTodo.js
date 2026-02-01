@@ -1,13 +1,13 @@
 // importing the model
 const Todo=require("../models/Todo");
 
-exports.updateTodo=async(req,res)=>{
+const updateTodo=async(req,res)=>{
     try{
         const {id}=req.params;
         const {title,description}=req.body;
 
         const todo=await Todo.findByIdAndUpdate(
-            {_id:id},
+            {_id:id,userId:req.userId},
             {
                 title,description,updatedAt:Date.now()
             },
@@ -33,3 +33,4 @@ exports.updateTodo=async(req,res)=>{
 
     }
 }
+module.exports={updateTodo};

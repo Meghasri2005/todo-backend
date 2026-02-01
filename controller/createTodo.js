@@ -1,31 +1,32 @@
-// importing the model
-const Todo=require("../models/Todo");
+const Todo=require("../models/Todo")
 
-//define route handle
+const createTodo = async (req, res) => {
+  try {
+    const { title, description } = req.body;
 
-exports.createTodo=async(req,res)=>{
-    try{
-        //extract title and description from request body
-        const {title,description}=req.body;
-
-        //create a new todo objecct in DB
-        const response=await Todo.create({title,description})
-        //send a json response with a success flag
-        res.status(200).json(
-            {
-                success:true,
-                data:response,
-                massage:"Entry Created Successfully"
-            }
-        )
+    if (!title || !description) {
+      return res.status(400).json({
+        success: false,
+        message: "Title and description are required",
+      });
     }
-    catch(err){
-        console.error(err);
-        res.status(500)
-        .json({
-            succes:false,
-            data:"internal server error",
-            message:err.message,
-        })
-    }
-}
+
+    const todo = await Todo.create({
+      title,
+      description,
+      userId: req.userId, // from Auth middleware
+    });
+
+    res.status(201).json({
+      success: true,
+      data: todo,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error creating todo",
+    });
+  }
+};
+
+module.exports={createTodo};

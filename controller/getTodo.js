@@ -1,40 +1,15 @@
 // importing the model
 const Todo=require("../models/Todo");
 
-//define route handler
 
-exports.getTodo=async(req,res)=>{
-    try{
-        //fetch all todo items from database
-        const todos=await Todo.find({});
-
-        //response
-        res.status(200)
-        .json({
-            success:true,
-            data:todos,
-            message:"Enter todo Data is fetched",
-        })
-    }
-    catch(err){
-        console.error(err);
-        res.status(500)
-        .json({
-            success:false,
-            error:err.message,
-            message:'Server Error'
-        })
-
-    }
-}
 
 // get the data by the id
 
-exports.getTodoById=async(req,res)=>{
+const getTodo=async(req,res)=>{
     try{
         //extract todo basics of id
-        const id=req.params.id;
-        const todo=await Todo.findById({_id:id})
+        const userId=req.userId;
+        const todo=await Todo.find({userId:userId});
         
         //data forgiven id not found
         if(!todo){
@@ -47,7 +22,7 @@ exports.getTodoById=async(req,res)=>{
         res.status(200).json({
             success:true,
             data:todo,
-            message:`Todo ${id} data successfully fetched`,
+            message:`Todo ${userId} data successfully fetched`,
         })
 
     }
@@ -62,3 +37,4 @@ exports.getTodoById=async(req,res)=>{
         })
     }
 }
+module.exports={getTodo};

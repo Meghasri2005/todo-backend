@@ -3,7 +3,7 @@ const Todo=require("../models/Todo");
 
 //defining route handler
 
-exports.DeleteTodo=async(req,res)=>{
+const DeleteTodo=async(req,res)=>{
     try{
         const {id}=req.params;
 
@@ -24,3 +24,4 @@ exports.DeleteTodo=async(req,res)=>{
         })
     }
 }
+module.exports={DeleteTodo}

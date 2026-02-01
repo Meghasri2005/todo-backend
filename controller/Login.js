@@ -1,58 +1,61 @@
-const SignUp=require("../models/Singup")
-const bcrypt=require("bcrypt")
+const SignUp = require("../models/Singup");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 
-exports.login=async(req,res)=>{
-    try{
-     
-         const {email,password}=req.body;
-            //validation
-        if(!email||!password)
-        {
-            return res.status(400).json({
-                success:false,
-                message:"enter all details"
-            })
-        }
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
-    //validation of email 
-    const user=await SignUp.findOne({email});
-
-    if(!user)
-    {
-        return res.status(400).json({
-            success:false,
-            message:"you need to signUp",
-        })
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter all details",
+      });
     }
 
-    const matchpassword=await bcrypt.compare(password,user.password);
-
-    if(!matchpassword)
-    {
-        return res.status(400).json({
-            success:false,
-            message:"password is incorrect",
-        })
+    const user = await SignUp.findOne({ email });
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "You need to signup",
+      });
     }
 
+    const matchpassword = await bcrypt.compare(password, user.password);
+    if (!matchpassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Password is incorrect",
+      });
+    }
+
+    // 🔐 CREATE JWT
+    const token = jwt.sign(
+      {
+        id: user._id,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+    console.log(token);
     return res.status(200).json({
-        success:true,
-        message:"successfully logined",
-        user:{
-            id:user._id,
-            name:user.name,
-            email:user.email,
-        }
+      success: true,
+      message: "Successfully logged in",
+      token, // 🔥 SEND TOKEN
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
 
-    })
-    }
-    catch(error)
-    {
-        console.log(error)
-        return res.status(500).json({
-            success:false,
-            message:" some invalidations",
-        })
-    }
-}
+module.exports={login};

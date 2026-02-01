@@ -2,7 +2,7 @@
 const SignUp=require("../models/Singup");
 const bcrypt=require("bcrypt")
 
-exports.signup=async (req,res)=>{
+const signup=async (req,res)=>{
         try{
             const {name,age,email,password}=req.body;
 
@@ -61,4 +61,6 @@ exports.signup=async (req,res)=>{
             })
         }
 }
+module.exports={signup};
+
 

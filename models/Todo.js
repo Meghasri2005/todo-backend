@@ -7,6 +7,11 @@ const todoSchema=new mongoose.Schema(
             required:true,
             maxLength:50,
         },
+        userId:{
+            type:mongoose.Schema.Types.ObjectId,
+            ref:"Signup",
+            required:true,
+        },
         description:{
             type:String,
             required:true,
